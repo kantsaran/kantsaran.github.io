@@ -1,8 +1,8 @@
-// Finds an Armenian hymn in twelve books. calendar.js works out the day, data.js holds the index.
+// Finds an Armenian hymn in sixteen books. calendar.js works out the day, data.js holds the index.
 {
   const $ = i => document.getElementById(i), esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';'), cap = s => s ? s[0].toUpperCase() + s.slice(1) : '';
   // each book's colour in the table, a shade of its leather, and the lettering that reads best on it
-  const LOOK = { 'choirbook-vol1': ['#2f5f8f', '#fff'], 'choirbook-vol2': ['#7fa8c6', '#13202c'], 'smc-online': ['#ebdfc3', '#26426c'], 'smac-vol1': ['#2d6650', '#fff'], 'smac-vol2': ['#86b195', '#10231a'], 'yekmalian-1896': ['#a2651a', '#fff'], 'yekmalian-1919': ['#d59c42', '#2a1808'], 'yekmalian-2017': ['#e8c57c', '#2a1808'], 'etchmiadzin-1874': ['#64406c', '#fff'], 'zhamakirk-chants-2017': ['#b196bb', '#21122a'], 'gomidas-vol7': ['#54382f', '#fff'], 'gomidas-vol8': ['#896553', '#fff'] };
+  const LOOK = { 'choirbook-vol1': ['#2f5f8f', '#fff'], 'choirbook-vol2': ['#7fa8c6', '#13202c'], 'smc-online': ['#ebdfc3', '#26426c'], 'smac-vol1': ['#2d6650', '#fff'], 'smac-vol2': ['#86b195', '#10231a'], 'khorenian-1999': ['#2c7079', '#fff'], 'yekmalian-1896': ['#a2651a', '#fff'], 'yekmalian-1919': ['#d59c42', '#2a1808'], 'yekmalian-2017': ['#e8c57c', '#2a1808'], 'apcar-1920': ['#9b412c', '#fff'], 'etchmiadzin-1874': ['#64406c', '#fff'], 'zhamakirk-chants-2017': ['#b196bb', '#21122a'], 'chilingirian-1924': ['#cdbad3', '#21122a'], 'gomidas-vol7': ['#54382f', '#fff'], 'gomidas-vol8': ['#896553', '#fff'], 'gomidas-mixed': ['#cbab97', '#2a1710'] };
   const SLOTS = [['meghedi', 'Meghedi, before the liturgy'], ['censing', 'Processional (Tapor)'], ['zhamamood', 'Introit (Zhamamood)'], ['jashoo', 'Midday hymn (Jashoo)'], ['alelooya', 'Before the Gospel (Alelooya)'], ['hagiody', 'Hagiody (Srpasatsootyoon)']];
   const ALSO = [['The Divine Liturgy of the Armenian Church, pew book', 'Words of the Badarak in Armenian and English; sold by the St. Vartan Bookstore.', 'https://www.stvartanbookstore.com/Divine-Liturgy-of-the-Armenian-Church-br-Western-ArmenianEnglish_p_25.html'],
   ['A Treasury of Armenian Chants, Şahan Arzruni', 'St. Vartan Press, 1994, ISBN 978-0934728263.', 'https://www.sahanarzruni.com/'],
@@ -12,7 +12,7 @@
   const KEEP = 'hymn-finder';      // what this browser remembers: the books ticked
   let mine = new Set();
   try { mine = new Set(JSON.parse(localStorage.getItem(KEEP)).mine) } catch { }
-  let D, W = [], at = 0, cnt = new Map(), open = -1, view = 'day', date, shown = 80, flt = { f: '', k: '', v: '', a: '', t: '', mine: false }, fits = () => true;
+  let D, W = [], at = 0, cnt = new Map(), open = -1, view = 'hymns', date, shown = 80, flt = { f: '', k: '', v: '', a: '', mine: false }, fits = () => true;
 
   /* Search. Western, Eastern and scholars' spellings differ in b/p, g/k, d/t, ts/dz and in vowels; the skeleton of a
      word is its consonants with those pairs made one, so Khorhoort, Khorhurd and Խորհուրդ are all K~RRD. */
@@ -99,9 +99,9 @@
   function viewHymns() {
     const q = $('q').value.trim(), wide = flt.f === '' ? null : +flt.f, groups = [...new Set(D.feasts.map(f => f[1]))];
     const near = wide === null ? null : new Set([wide, ...D.feasts.map((f, i) => f[5] === wide ? i : -1)]);
-    fits = e => (!near || e.f.some(f => near.has(f))) && (flt.k === '' || e.k === +flt.k) && (flt.v === '' || e.v === +flt.v) && (flt.a === '' || e.a === +flt.a) && (flt.t === '' || e.t.split(/\D+/).includes(flt.t)) && (!flt.mine || mine.has(D.books[e.b].key));
+    fits = e => (!near || e.f.some(f => near.has(f))) && (flt.k === '' || e.k === +flt.k) && (flt.v === '' || e.v === +flt.v) && (flt.a === '' || e.a === +flt.a) && (!flt.mine || mine.has(D.books[e.b].key));
     let ws = (q ? search(q) : W).filter(w => w.e.some(fits)), on = Object.values(flt).some(x => x !== '' && x !== false);
-    let h = `<details class="fil"${on || !small() ? ' open' : ''}><summary>Filter by day, type, voices…</summary><div class="bar">${opt('f-f', 'Any day', groups.map(g => `<optgroup label="${esc(g)}">${D.feasts.map((f, i) => f[1] === g ? o(i, f[2], flt.f) : '').join('')}</optgroup>`).join(''))}${opt('f-k', 'Any type', D.kinds.map((k, i) => o(i, k[1], flt.k)).join(''))}${opt('f-t', 'Any tone', [1, 2, 3, 4, 5, 6, 7, 8].map(t => o(t, 'Tone ' + t, flt.t)).join(''))}${opt('f-v', 'Any voices', D.voices.map((v, i) => o(i + 1, v, flt.v)).join(''))}${opt('f-a', 'Any arranger', D.arrangers.map((v, i) => o(i + 1, v, flt.a)).join(''))}${mine.size ? `<label class="c"><input type="checkbox" id="f-m"${flt.mine ? ' checked' : ''}> In my books</label>` : ''}${on ? '<button id="clear">Clear</button>' : ''}</div></details>
+    let h = `<details class="fil"${on || !small() ? ' open' : ''}><summary>Filter by type, voices, arranger or day</summary><div class="bar">${opt('f-k', 'Any type', D.kinds.map((k, i) => o(i, k[1], flt.k)).join(''))}${opt('f-v', 'Any voices', D.voices.map((v, i) => o(i + 1, v, flt.v)).join(''))}${opt('f-a', 'Any arranger', D.arrangers.map((v, i) => o(i + 1, v, flt.a)).join(''))}${opt('f-f', 'Any day', groups.map(g => `<optgroup label="${esc(g)}">${D.feasts.map((f, i) => f[1] === g ? o(i, f[2], flt.f) : '').join('')}</optgroup>`).join(''))}${mine.size ? `<label class="c"><input type="checkbox" id="f-m"${flt.mine ? ' checked' : ''}> In my books</label>` : ''}${on ? '<button id="clear">Clear</button>' : ''}</div></details>
    <p class="note" role="status">${ws.length.toLocaleString('en-US')} ${ws.length === 1 ? 'hymn' : 'hymns'}${q ? ` for “${esc(q)}”` : ''}${ws.length ? '' : '. Try fewer letters, or only the first word.'}</p>`;
     if (near && !q) { let n = 0; h += D.kinds.map((k, i) => { const g = ws.filter(w => w.e.find(fits).k === i), part = g.slice(0, Math.max(0, shown - n)); n += g.length; return list(part, esc(k[1]) + `<small>${esc(k[2])}</small>`) }).join('') }
     else h += list(ws.slice(0, shown));
@@ -121,8 +121,7 @@
   const tick = b => `<label class="c"><input type="checkbox" data-mine="${b.key}"${mine.has(b.key) ? ' checked' : ''}> I have this book</label>`;
   const about = b => `<p>${esc(b.by)}, ${esc(b.year)} · ${esc(b.music)}</p><p><span class="tag">${getIt[b.get]}.</span> ${esc(b.note)} <a href="${esc(b.link)}">${esc(b.link.replace(/^https?:\/\/(www\.)?/, '').split('/')[0])}</a></p><p class="note">${esc(b.rights)}.</p>`;
   function viewBooks() {
-    return `<h2>Twelve sources, and where to get them</h2><p class="note">Tick the ones your choir has. They get a gold ribbon on the shelf, come first under each hymn, and can be searched on their own.</p>
-   <div class="books">${D.books.map(b => `<article style="${b.css}"><i class="back"></i><div><h3><button class="t" data-book="${b.key}">${esc(b.title)}</button></h3>${about(b)}${tick(b)}</div></article>`).join('')}</div>
+    return `<div class="books">${D.books.map(b => `<article style="${b.css}"><i class="back"></i><div><h3><button class="t" data-book="${b.key}">${esc(b.title)}</button></h3>${about(b)}${tick(b)}</div></article>`).join('')}</div>
    <h3>Also worth knowing</h3><p class="note">Not indexed here.</p><ul class="also">${ALSO.map(([t, n, l]) => `<li><a href="${l}">${t}</a>. ${n}</li>`).join('')}</ul>`
   }
 
@@ -138,8 +137,8 @@
     document.querySelectorAll('nav a').forEach(a => { const h = a.hash.slice(1), on = h === view || h === 'books' && view.startsWith('book-'); on ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current') });
     raise(open >= 0 ? W[open] : null)
   }
-  function route() { const h = location.hash.slice(1), v = ['day', 'hymns', 'books'].includes(h) || h.startsWith('book-') && D.books.some(b => 'book-' + b.key === h) ? h : 'day'; if (v !== view) { open = -1; shown = v.startsWith('book-') ? 300 : 80 } view = v; draw() }
-  const go = h => { if (location.hash === '#' + h) route(); else location.hash = h }, top = () => { const y = $('shelf').offsetHeight - stay(); if (scrollY > y) scrollTo(0, y) }, stay = () => Math.round($('spines').offsetHeight * (matchMedia('(max-width:640px)').matches ? .482 : .413)) + 1;
+  function route() { const h = location.hash.slice(1), v = ['day', 'hymns', 'books'].includes(h) || h.startsWith('book-') && D.books.some(b => 'book-' + b.key === h) ? h : 'hymns'; if (v !== view) { open = -1; shown = v.startsWith('book-') ? 300 : 80 } view = v; draw() }
+  const go = h => { if (location.hash === '#' + h) route(); else location.hash = h }, top = () => { const y = $('shelf').offsetHeight - stay(); if (scrollY > y) scrollTo(0, y) }, stay = () => Math.round($('spines').offsetHeight * (matchMedia('(max-width:640px)').matches ? .464 : .39)) + 1;
   async function copy(b, t) { try { await navigator.clipboard.writeText(t); b.textContent = 'Copied' } catch { b.insertAdjacentHTML('afterend', `<textarea readonly rows="8" style="width:100%">${esc(t)}</textarea>`) } }
   function dayList() {
     const { c, slots } = dayParts(), kind = { censing: 'tapor' }, L = [nice(date), c.names.join(', '), 'Tone ' + c.mode, ''].filter((x, i) => x || i === 3);
@@ -154,10 +153,10 @@
   document.addEventListener('click', ev => {
     const t = ev.target, b = t.closest('button,a,input,select,label');
     const bk = t.closest('[data-book]'); if (bk) { go('book-' + bk.dataset.book); top(); return }
-    if (t.dataset.go !== undefined) { $('q').value = ''; flt = { f: '', k: '', v: '', a: '', t: '', mine: false }; const w = W[t.dataset.go]; $('q').value = w.hy.replace(' …', ''); view = 'hymns'; open = w.i; at = 0; history.replaceState(null, '', '#hymns'); draw(); top(); return }
+    if (t.dataset.go !== undefined) { $('q').value = ''; flt = { f: '', k: '', v: '', a: '', mine: false }; const w = W[t.dataset.go]; $('q').value = w.hy.replace(' …', ''); view = 'hymns'; open = w.i; at = 0; history.replaceState(null, '', '#hymns'); draw(); top(); return }
     if (t.dataset.fix !== undefined) { const w = W[t.dataset.fix]; copy(t, `Hymn finder correction\n${w.hy} (${cap(w.tr)})\n${w.e.map(e => '- ' + D.books[e.b].short + (e.p ? ', p. ' + e.p : '') + ': ' + says(e)).join('\n')}\nWhat should change: `); return }
     if (b?.id === 'next') { shown += 200; draw(); return }
-    if (b?.id === 'clear') { flt = { f: '', k: '', v: '', a: '', t: '', mine: false }; draw(); return }
+    if (b?.id === 'clear') { flt = { f: '', k: '', v: '', a: '', mine: false }; draw(); return }
     if (b?.id === 'copy') { copy(b, dayList()); return }
     if (b?.id === 'back' || b?.id === 'fwd') { const s = b.id === 'back' ? -1 : 1; let d = date; for (let i = 0; i < 8; i++) { d = CALENDAR.shift(d, s); const c = CALENDAR.day(d); if (c.propers || c.names.length) break } date = d; open = -1; draw(); $(b.id).focus(); return }
     const r = t.closest('.row'); if (r && !t.closest('a')) {
@@ -166,7 +165,7 @@
     }
   });
   document.addEventListener('change', ev => {
-    const t = ev.target, m = { 'f-f': 'f', 'f-k': 'k', 'f-t': 't', 'f-v': 'v', 'f-a': 'a' }[t.id];
+    const t = ev.target, m = { 'f-f': 'f', 'f-k': 'k', 'f-v': 'v', 'f-a': 'a' }[t.id];
     if (m) { flt[m] = t.value; shown = 80; open = -1; draw(); $(t.id)?.focus() }
     if (t.id === 'f-m') { flt.mine = t.checked; draw(); $('f-m')?.focus() }
     if (t.id === 'date' && t.value) { date = t.value; open = -1; draw() }

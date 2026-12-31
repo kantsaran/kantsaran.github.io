@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Armenian hymn finder</title>
+<meta name="description" content="Which book has an Armenian hymn, and on which page: twelve books of Badarak music and sharagans, by day, by first words and by voices.">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../fonts/fonts.css">
+<link rel="stylesheet" href="finder.css">
+</head>
+<body>
+<header id="shelf"><div class="in">
+  <div id="top">
+    <h1>Armenian hymn finder</h1>
+    <nav><a href="#day">By day</a><a href="#hymns">All hymns</a><a href="#books">The books</a><a href="../index.html">Kantsaran</a></nav>
+    <input type="search" id="q" autocomplete="off" spellcheck="false" aria-label="Search by first words" placeholder="Khorhoort, Խորհուրդ, mystery">
+  </div>
+  <div id="spines"></div>
+</div></header>
+<main class="in" id="main"><p class="note">Loading the index…</p></main>
+<img class="tail" src="../tailpiece.webp" alt="" width="640" height="92" loading="lazy">
+<footer><div class="in">
+  <p>The same words are often sung to a different melody in each tone, so compare the tone and the day before you choose. A filled page number fits what you asked for; an outlined one is the same words for another day, tone or voicing. A dot means the book has it more than once.</p>
+  <p>Transliteration follows Western Armenian pronunciation. The English is a working translation of the opening words, made for this index. The day’s hymns follow the calendar of the Eastern Diocese; your priest has the last word.</p>
+  <p>This index holds titles and page numbers only, and no music. Each book belongs to its publisher. Expect some mistakes, and check the book before you plan a service around it. Under each hymn is a button that copies a note about it; <a href="https://github.com/kantsaran/kantsaran.github.io/issues">send corrections here</a>. <a href="../about.html">How this was made</a></p>
+  <p>The shelf is drawn after the canon tables of old Armenian Gospels. Ornaments after Armenian manuscripts in The Walters Art Museum and The Metropolitan Museum of Art.</p>
+</div></footer>
+<!-- The data are scripts, not JSON, so that the page also works when opened straight from a folder. -->
+<script src="calendar.js"></script>
+<script src="data.js"></script>
+<script src="finder.js"></script>
+</body>
+</html>

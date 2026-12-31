@@ -1,0 +1,18 @@
+:root { color-scheme: light; --bg: #fdf6e6; --ink: #33211a; --soft: #6f5846; --line: #e8d9bb; --link: #274a96; --red: #a92c31; --gold: #dba545; --lapis: #263f83; --title: "EB Garamond", "Noto Serif Armenian", Georgia, serif; }
+* { box-sizing: border-box; } body { margin: 0; background: var(--bg); color: var(--ink); font: 17px/1.6 "Noto Serif", "Noto Serif Armenian", Georgia, serif; }
+.in { max-width: 1080px; margin: auto; padding-inline: max(4vw, 18px); } a { color: var(--link); text-underline-offset: 3px; } :focus-visible { outline: 3px solid var(--link); outline-offset: 3px; }
+header { background: url(parchment.webp) center/cover #f3e6c6; border-bottom: 1px solid #b98d3f; padding: clamp(36px, 7vw, 76px) 0 clamp(30px, 5vw, 54px); }
+h1 { font: 600 clamp(46px, 8vw, 84px)/.95 var(--title); letter-spacing: -.015em; margin: 0; } h1 span { display: block; font-size: .42em; line-height: 1.3; letter-spacing: 0; color: var(--red); margin-top: 10px; }
+header p { font-size: clamp(18px, 2.2vw, 21px); line-height: 1.5; max-width: 38em; margin: 18px 0 0; }
+h2 { font: 600 clamp(28px, 3.6vw, 36px)/1.1 var(--title); margin: 0 0 8px; } h2 a { color: inherit; text-decoration: none; } h2 a:hover { text-decoration: underline; text-decoration-thickness: 2px; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 40px 48px; padding-block: 44px 20px; } .two article { display: flex; flex-direction: column; }
+.pic { display: block; border: 1px solid #cfb27a; border-radius: 6px; overflow: hidden; margin-bottom: 18px; background: #fff; box-shadow: 0 4px 14px #3a1c0022; } .pic img { display: block; width: 100%; height: auto; }
+.two p { margin: 0 0 12px; } .state { color: var(--soft); font-size: 15px; } .go { margin-top: auto !important; padding-top: 6px; display: flex; flex-wrap: wrap; gap: 10px 20px; align-items: center; }
+.go a:first-child { background: var(--red); color: #fff; text-decoration: none; padding: 10px 18px; border-radius: 5px; font-weight: 600; } .go a:first-child:hover { background: #8c2227; }
+.about { display: grid; grid-template-columns: 1fr 1fr; gap: 30px 48px; border-top: 1px solid var(--line); margin-top: 30px; padding-block: 38px 20px; } .about h2 { font-size: 26px; } .about p { margin: 0 0 12px; }
+.tail { display: block; width: min(520px, 80%); height: auto; margin: 26px auto 44px; }
+footer { border-top: 3px solid var(--gold); background: var(--lapis); color: #f8f0dd; padding-block: 26px 34px; font-size: 15px; } footer p { max-width: 75ch; margin: 0 0 10px; } footer a { color: inherit; } footer :focus-visible { outline-color: #fff; }
+/* the About page */
+header.small { padding: 34px 0 28px; } .small h1 { font-size: clamp(36px, 6vw, 56px); } .small p { margin-top: 10px; }
+.text { max-width: 42em; padding-block: 34px 20px; } .text h2 { font-size: 28px; margin: 34px 0 6px; } .text h2:first-child { margin-top: 0; } .text p { margin: 0 0 14px; }
+@media (max-width: 760px) { .two, .about { grid-template-columns: 1fr; } .two { padding-top: 30px; } }

@@ -54,15 +54,54 @@
     const k = cnt.get(w.i) || 0, on = open === w.i && at === k; cnt.set(w.i, k + 1);
     return `<div class="row${on ? ' on' : ''}" data-w="${w.i}"><button class="name" aria-expanded="${on}"><b>${esc(cap(w.tr))}</b><span class="hy" lang="hy">${esc(w.hy)}</span><span>${esc(w.en)}</span></button><div class="cells" aria-hidden="true">${cells(w)}</div></div>${on ? more(w) : ''}`
   };
+  const PLAY = '../yekmalian-patarag/#';      // Yekmalian 1896, each piece at its own address; its page links back here with #piece/…
   const getIt = { free: 'Free online', ask: 'Ask the diocese or its bookstore', library: 'In libraries' };
+  /* The free scan of a printed page: its address and its page in the file. Where the address is the file itself it opens there; not every browser obeys, so the number is shown too. */
+  function scan(b, p) {
+    const s = p && b.scan?.filter(x => x[0] <= p).pop(); if (!s) return [b.link];
+    const [, url, by, add] = s, leaf = by ? Math.floor(p / by) + add : 0;
+    return [(url || b.link) + (url.endsWith('.pdf') && leaf ? '#page=' + leaf : ''), leaf]
+  }
   function says(e) { return [e.o || e.part, e.t && !/tone|mode/.test(e.o) ? 'tone ' + e.t : '', e.v ? D.voices[e.v - 1].toLowerCase() : '', e.a ? D.arrangers[e.a - 1] : ''].filter(Boolean).join(' · ') }
+  /* Which books print the same music (catalog/versions.csv). e.m is [group, relation, half steps, the entry it is
+     measured from, openings only, remark]; a group is one melody; its oldest book comes first, and the others are measured from it. */
+  const STEP = ['', 'a half step', 'a whole step', 'a minor third', 'a major third', 'a fourth', 'a tritone'], key = n => n ? `${STEP[Math.abs(n)]} ${n < 0 ? 'lower' : 'higher'}` : '', but = (...x) => (x = x.filter(Boolean)).length ? ', but ' + x.join(' and ') : '';
+  const spot = e => D.books[e.b].short + (e.p ? ', p. ' + e.p : '');
+  function music(e, w) {
+    if (!e.m) return '';
+    const [, r, n, to, , note] = e.m, sure = note[0] !== '?', x = w.e[to];
+    if (to < 0 && r === 1) return `Same music as in ${note}${but(key(n))}`;
+    /* name the book it was compared with, and the page where that book has the melody more than once */
+    const as = x && ' as ' + (x.b === e.b ? `on p. ${x.p} of this book` : 'in ' + (w.e.some(y => y !== x && y.b === x.b && y.m?.[0] === x.m[0]) ? spot(x) : D.books[x.b].short));
+    const s = r === 1 ? 'same music' + as + but(key(n)) : r === 2 ? (sure ? 'same melody' : 'probably the same melody') + as + but(key(n), sure && note || /one/i.test(D.voices[e.v - 1]) ? '' : 'set differently') : r === 3 ? `${note === '??' ? 'may resemble' : 'resembles'} ${spot(x)}` : r === 5 ? 'not settled' : r === 6 ? 'nothing to compare it with yet' : '';
+    return cap([s, sure ? note : ''].filter(Boolean).join('; '))
+  }
+  /* the entries of one hymn, sorted into its melodies: [heading, small print, entries] */
+  function melodies(w, es) {
+    const G = new Map(), once = [], away = [], rest = [];
+    for (const e of es) { const r = e.m ? e.m[1] : 7; if (r > 4) rest.push(e); else if (!e.m[0]) away.push(e); else { if (!G.has(e.m[0])) G.set(e.m[0], []); G.get(e.m[0]).push(e) } }
+    if (es.length - rest.length < 2 && !away.length) return null;
+    const out = [];
+    for (const g of G.values()) {
+      if (g.length < 2) { once.push(...g); continue }
+      const lead = g.find(e => ![1, 2].includes(e.m[1])) || g[0], n = new Set(g.map(e => e.b)).size;
+      out.push(['', n > 1 ? n + ' books' : '', [lead, ...g.filter(e => e !== lead)]])
+    }
+    out.forEach((x, i) => x[0] = out.length > 1 ? 'Melody ' + (i + 1) : once.length ? 'One melody' : 'All one melody');
+    if (once.length) out.push([out.length ? 'Other melodies' : 'Different melodies', out.length ? 'each found only once' : 'no two of these are the same', once]);
+    if (away.length) out.push(['Same music under another title', '', away]);
+    if (rest.length) out.push(['Not compared', '', rest]);
+    return out
+  }
   function more(w) {
-    const es = [...w.e].sort((a, b) => fits(b, w) - fits(a, w) || mine.has(D.books[b.b].key) - mine.has(D.books[a.b].key));
-    return `<div class="more"><ul>${es.map(e => {
-      const b = D.books[e.b], url = e.path ? 'https://armenianchurchmusic.org' + e.path : b.get === 'free' ? b.link : '';
+    const es = [...w.e].sort((a, b) => fits(b, w) - fits(a, w) || mine.has(D.books[b.b].key) - mine.has(D.books[a.b].key)), sets = melodies(w, es);
+    const line = e => {
+      const b = D.books[e.b], [url, leaf] = e.path ? ['https://armenianchurchmusic.org' + e.path] : b.get === 'free' ? scan(b, e.p) : [];
       let what = esc(says(e)) + (e.hy && !/\.\.|…/.test(e.hy) ? ` <em lang="hy">${esc(e.hy)}</em>` : '');
-      return `<li><i style="${b.css}"></i><span><button class="t" data-book="${b.key}">${esc(b.short)}</button>${mine.has(b.key) ? ' <em>yours</em>' : ''}</span><span>${e.p ? 'p. ' + e.p : 'online'}</span><span>${what}</span><span>${url ? `<a href="${esc(url)}">${e.path ? 'Score' : 'Free scan'}</a>` : ''}</span></li>`
-    }).join('')}</ul>
+      return `<li><i style="${b.css}"></i><span><button class="t" data-book="${b.key}">${esc(b.short)}</button>${mine.has(b.key) ? ' <em>yours</em>' : ''}</span><span>${e.p ? 'p. ' + e.p : 'online'}</span>${sets ? `<span class="as">${esc(music(e, w))}</span>` : ''}<span>${what}</span><span>${e.y ? `<a href="${PLAY + e.y}">Read and play</a>` : ''}${url ? `<a href="${esc(url)}">${e.path ? 'Score' : 'Free scan'}</a>${leaf ? `<small>PDF page ${leaf}</small>` : ''}` : ''}</span></li>`
+    };
+    return `<div class="more${sets ? ' sets' : ''}">${sets ? sets.map(([h, s, g]) => `<h4>${h}${s ? `<small>${esc(s)}</small>` : ''}</h4><ul>${g.map(line).join('')}</ul>`).join('') : `<ul>${es.map(line).join('')}</ul>`}
+   ${sets && es.some(e => e.m && e.m[1] < 5 && e.m[4]) ? '<p class="note">Some of these were compared by their opening phrases only, so later measures may differ.</p>' : ''}
    ${w.cut ? '<p>Only these first words are given there, so the lines may be different hymns that begin alike.</p>' : ''}
    ${w.inside.length ? `<p>Also sung within: ${w.inside.map(([i, j]) => { const x = W[i], e = x.e[j]; return `<button class="t" data-go="${i}">${esc(cap(x.tr))}</button> (${esc(D.books[e.b].short)}${e.p ? ', p. ' + e.p : ''})` }).join('; ')}</p>` : ''}
    <p><button class="t" data-fix="${w.i}">Copy a note to report a mistake here</button></p></div>`
@@ -119,7 +158,7 @@
     return h + (L.length > shown ? '<p><button id="next">Show more</button></p>' : '')
   }
   const tick = b => `<label class="c"><input type="checkbox" data-mine="${b.key}"${mine.has(b.key) ? ' checked' : ''}> I have this book</label>`;
-  const about = b => `<p>${esc(b.by)}, ${esc(b.year)} · ${esc(b.music)}</p><p><span class="tag">${getIt[b.get]}.</span> ${esc(b.note)} <a href="${esc(b.link)}">${esc(b.link.replace(/^https?:\/\/(www\.)?/, '').split('/')[0])}</a></p><p class="note">${esc(b.rights)}.</p>`;
+  const about = b => `<p>${esc(b.by)}, ${esc(b.year)} · ${esc(b.music)}</p><p><span class="tag">${getIt[b.get]}.</span> ${esc(b.note)} <a href="${esc(b.link)}">${esc(b.link.replace(/^https?:\/\/(www\.)?/, '').split('/')[0])}</a>${b.key === 'yekmalian-1896' ? ` All of its music is also <a href="${PLAY.slice(0, -1)}">here to read, play and print</a>.` : ''}</p><p class="note">${esc(b.rights)}.</p>`;
   function viewBooks() {
     return `<div class="books">${D.books.map(b => `<article style="${b.css}"><i class="back"></i><div><h3><button class="t" data-book="${b.key}">${esc(b.title)}</button></h3>${about(b)}${tick(b)}</div></article>`).join('')}</div>
    <h3>Also worth knowing</h3><p class="note">Not indexed here.</p><ul class="also">${ALSO.map(([t, n, l]) => `<li><a href="${l}">${t}</a>. ${n}</li>`).join('')}</ul>`
@@ -137,7 +176,8 @@
     document.querySelectorAll('nav a').forEach(a => { const h = a.hash.slice(1), on = h === view || h === 'books' && view.startsWith('book-'); on ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current') });
     raise(open >= 0 ? W[open] : null)
   }
-  function route() { const h = location.hash.slice(1), v = ['day', 'hymns', 'books'].includes(h) || h.startsWith('book-') && D.books.some(b => 'book-' + b.key === h) ? h : 'hymns'; if (v !== view) { open = -1; shown = v.startsWith('book-') ? 300 : 80 } view = v; draw() }
+  function show(w) { flt = { f: '', k: '', v: '', a: '', mine: false }; $('q').value = w.hy.replace(' …', ''); view = 'hymns'; open = w.i; at = 0; history.replaceState(null, '', '#hymns'); draw(); top() }
+  function route() { const h = location.hash.slice(1), w = h.startsWith('piece/') && W.find(w => w.e.some(e => e.y === h.slice(6))); if (w) { shown = 80; show(w); return } const v = ['day', 'hymns', 'books'].includes(h) || h.startsWith('book-') && D.books.some(b => 'book-' + b.key === h) ? h : 'hymns'; if (v !== view) { open = -1; shown = v.startsWith('book-') ? 300 : 80 } view = v; draw() }
   const go = h => { if (location.hash === '#' + h) route(); else location.hash = h }, top = () => { const y = $('shelf').offsetHeight - stay(); if (scrollY > y) scrollTo(0, y) }, stay = () => Math.round($('spines').offsetHeight * (matchMedia('(max-width:640px)').matches ? .464 : .39)) + 1;
   async function copy(b, t) { try { await navigator.clipboard.writeText(t); b.textContent = 'Copied' } catch { b.insertAdjacentHTML('afterend', `<textarea readonly rows="8" style="width:100%">${esc(t)}</textarea>`) } }
   function dayList() {
@@ -153,7 +193,7 @@
   document.addEventListener('click', ev => {
     const t = ev.target, b = t.closest('button,a,input,select,label');
     const bk = t.closest('[data-book]'); if (bk) { go('book-' + bk.dataset.book); top(); return }
-    if (t.dataset.go !== undefined) { $('q').value = ''; flt = { f: '', k: '', v: '', a: '', mine: false }; const w = W[t.dataset.go]; $('q').value = w.hy.replace(' …', ''); view = 'hymns'; open = w.i; at = 0; history.replaceState(null, '', '#hymns'); draw(); top(); return }
+    if (t.dataset.go !== undefined) { show(W[t.dataset.go]); return }
     if (t.dataset.fix !== undefined) { const w = W[t.dataset.fix]; copy(t, `Hymn finder correction\n${w.hy} (${cap(w.tr)})\n${w.e.map(e => '- ' + D.books[e.b].short + (e.p ? ', p. ' + e.p : '') + ': ' + says(e)).join('\n')}\nWhat should change: `); return }
     if (b?.id === 'next') { shown += 200; draw(); return }
     if (b?.id === 'clear') { flt = { f: '', k: '', v: '', a: '', mine: false }; draw(); return }
@@ -179,7 +219,7 @@
   if (!D) $('main').innerHTML = '<p class="note">The index could not be loaded. Reload the page to try again.</p>';
   else {
     D.books.forEach((b, i) => { const [c, t] = LOOK[b.key]; b.css = `--c:${c};--t:${t};--i:${i};` });
-    W = D.works.map(([hy, tr, en, es, cut, inside = []], i) => ({ i, hy, tr, en, cut, inside, pl: plain(tr), ph: plain(hy), pe: plain(en), ew: plain(en).split(' '), bone: bones(hy), e: es.map(([b, p, k, f, o = '', part = '', t = '', v = 0, a = 0, hy = '', path = '', n = 0]) => ({ b, p, k, f: f || [], o, part, t, v, a, hy, path, n })) }));
+    W = D.works.map(([hy, tr, en, es, cut, inside = []], i) => ({ i, hy, tr, en, cut, inside, pl: plain(tr), ph: plain(hy), pe: plain(en), ew: plain(en).split(' '), bone: bones(hy), e: es.map(([b, p, k, f, o = '', part = '', t = '', v = 0, a = 0, hy = '', path = '', n = 0, m = 0, y = '']) => ({ b, p, k, f: f || [], o, part, t, v, a, hy, path, n, m, y })) }));
     const now = new Date(); now.setDate(now.getDate() + (7 - now.getDay()) % 7); date = local(now);
     new ResizeObserver(() => { $('shelf').style.top = stay() - $('shelf').offsetHeight + 'px' }).observe($('shelf'));
     shelf(); view = ''; addEventListener('hashchange', route); route();

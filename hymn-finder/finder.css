@@ -367,6 +367,36 @@ h3 small {
   font-size: 15px
 }
 
+.more.sets li {
+  grid-template-columns: 12px minmax(0, 13em) 72px minmax(0, 17em) minmax(0, 1fr) auto
+}
+
+.more li>span:last-child {
+  text-align: right
+}
+
+.more li>span:last-child a,
+.more li small {
+  display: block
+}
+
+.more li small {
+  font-size: 13px;
+  color: var(--soft);
+  white-space: nowrap
+}
+
+.more h4 {
+  font: 600 19px/1.25 var(--title);
+  margin: 18px 0 5px
+}
+
+.more h4 small {
+  font: 400 15px/1.3 "Noto Serif", Georgia, serif;
+  color: var(--soft);
+  margin-left: 8px
+}
+
 .more li>i {
   width: 12px;
   height: 22px;
@@ -519,12 +549,31 @@ footer p {
     height: 10px
   }
 
-  .more li {
+  .more li,
+  .more.sets li {
     grid-template-columns: 12px minmax(0, 1fr) auto
+  }
+
+  .more li>span:empty {
+    display: none
   }
 
   .more li>span:nth-of-type(n+3) {
     grid-column: 2/-1
+  }
+
+  .more li>span:last-child {
+    text-align: left
+  }
+
+  .more li>span:last-child a {
+    display: inline-block;
+    margin-right: 18px
+  }
+
+  .more li small {
+    display: inline;
+    margin-left: -10px
   }
 
   .bar select {

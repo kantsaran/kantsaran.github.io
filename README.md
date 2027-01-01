@@ -5,6 +5,7 @@ The front page and the Armenian hymn finder of [kantsaran.github.io](https://kan
 - `index.html`: the front page.
 - `about.html`: how it was made, and where the music comes from.
 - `site.css`: how those two look.
+- `sitemap.xml`, `robots.txt`: for search engines.
 - `fonts/`: the lettering, kept here so that a visit contacts no other site.
 - `hymn-finder/`: which of sixteen books has an Armenian hymn, and on which page. Titles and page numbers only, no music. `data.js` holds the index, `calendar.js` works out the day, `finder.js` is the page itself.
 
